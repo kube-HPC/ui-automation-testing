@@ -35,11 +35,15 @@ export class AntTableRow {
  *
  * @param page - The Playwright page instance.
  * @param text - Text to match inside the row.
+ * @param table - Optional table scope (e.g. a nested table inside an expanded row). Defaults to the page `tableAntd`.
  * @returns An AntTableRow representing the first matching row.
  */
-export function antTableFindRowByText(page: Page, text: string): AntTableRow {
-  const row = page
-    .getByTestId("tableAntd")
+export function antTableFindRowByText(
+  page: Page,
+  text: string,
+  table: Locator = page.getByTestId("tableAntd"),
+): AntTableRow {
+  const row = table
     .getByRole("row")
     .filter({ hasText: text })
     .first();
@@ -52,15 +56,15 @@ export function antTableFindRowByText(page: Page, text: string): AntTableRow {
  *
  * @param page - The Playwright page instance.
  * @param columnName - The exact name of the column header.
+ * @param table - Optional table scope (e.g. a nested table inside an expanded row). Defaults to the page `tableAntd`.
  * @returns An array of trimmed text values from the column.
  * @throws Error if the column header is not found.
  */
 export async function antTableGetColumnValues(
   page: Page,
   columnName: string,
+  table: Locator = page.getByTestId("tableAntd"),
 ): Promise<string[]> {
-  const table = page.getByTestId("tableAntd");
-
   const headers = await table.locator("thead th").allInnerTexts();
   const columnIndex = headers.findIndex((h) => h.trim() === columnName);
   if (columnIndex === -1) {
