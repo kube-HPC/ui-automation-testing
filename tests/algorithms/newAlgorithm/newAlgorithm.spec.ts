@@ -5,11 +5,12 @@ import {
   NamesLeftLink,
 } from "../../../helpers/sideBarLeft";
 import { hkGridFindRowByColumnText } from "../../../helpers/tableHkGrid";
-import { gotoRoot } from "../../../helpers/global";
+import { getNamePrefix, gotoRoot } from "../../../helpers/global";
 import { generateTestName } from "../../../helpers/testDataFactory";
 
 test("flow form new algorithm", async ({ page }) => {
   const algorithmName = generateTestName("newAlgorithm");
+  const algorithmFullName = getNamePrefix(algorithmName);
 
   try {
     await gotoRoot(page);
@@ -22,7 +23,7 @@ test("flow form new algorithm", async ({ page }) => {
     await page.getByRole("textbox", { name: "* Algorithm Name :" }).click();
     await page
       .getByRole("textbox", { name: "* Algorithm Name :" })
-      .fill(algorithmName);
+      .fill(algorithmFullName);
 
     // fill the form Description
     await page.getByRole("textbox", { name: "Description :" }).click();
@@ -55,7 +56,7 @@ test("flow form new algorithm", async ({ page }) => {
     // verify that the algorithm is displayed in the algorithms list
     await getSideBarLeftLink(page, NamesLeftLink.ALGORITHMS).click();
     const algorithmRow = hkGridFindRowByColumnText(page, "name", algorithmName);
-    await expect(algorithmRow.getLocator()).toContainText(algorithmName, {
+    await expect(algorithmRow.getLocator()).toContainText(algorithmFullName, {
       timeout: 15000,
     });
   } finally {
