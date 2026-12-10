@@ -20,6 +20,38 @@ export async function deleteAlgorithm(name: string) {
 }
 
 /**
+ * Fetches a stored algorithm from the HKube backend.
+ *
+ * The algorithm name is combined with the configured PREFIX environment variable
+ * before sending the request. Use it to assert what a UI flow actually saved.
+ *
+ * @param name - The base name of the algorithm to fetch.
+ * @returns The stored algorithm descriptor.
+ */
+export async function getAlgorithm(name: string) {
+  const headers = await getApiAuthHeaders();
+  const url = `${API_URL}/${PREFIX}${name}`;
+  const response = await axios.get(url, { headers });
+  return response.data;
+}
+
+/**
+ * Returns whether a stored algorithm exists in the HKube backend.
+ *
+ * @param name - The base name of the algorithm (PREFIX is added automatically).
+ * @returns true when the algorithm exists, false on 404.
+ */
+export async function algorithmExists(name: string) {
+  try {
+    await getAlgorithm(name);
+    return true;
+  } catch (e: any) {
+    if (e?.response?.status === 404) return false;
+    throw e;
+  }
+}
+
+/**
  * Extracts useful error details from an Axios error.
  *
  * This helper converts Axios errors into a simplified object containing
