@@ -34,7 +34,14 @@ test("jobs filter by pipeline status", async ({ page }) => {
       .getByTestId("buttonDropdown-pipelineStatus")
       .getByRole("button", { name: "down" })
       .click();
-    await page.getByText("stopped").nth(5).click();
+
+    const stoppedOption = page.getByRole("menuitem", {
+      name: "stopped",
+      exact: true,
+    });
+    await expect(stoppedOption).toBeVisible();
+    await stoppedOption.click();
+
     await page.getByRole("button", { name: "stopped close-circle" }).click();
 
     const jobRow = hkGridFindRowByColumnText(
