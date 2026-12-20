@@ -4,7 +4,10 @@ import {
   createPipelineWithAlgorithm,
   deletePipeline,
 } from "../../../../../api/pipelineApi";
-import { gotoRootSection } from "../../../../../helpers/global";
+import {
+  getNamePrefix,
+  gotoRootSection,
+} from "../../../../../helpers/global";
 import { NamesLeftLink } from "../../../../../helpers/sideBarLeft";
 import { hkGridFindRowByColumnText } from "../../../../../helpers/tableHkGrid";
 import { generateTestName } from "../../../../../helpers/testDataFactory";
@@ -73,7 +76,7 @@ test("pipeline versions", async ({ page }) => {
 
     await page
       .getByRole("textbox", { name: "Enter pipeline name" })
-      .fill(copiedPipelineName);
+      .fill(getNamePrefix(copiedPipelineName));
     await page.getByRole("button", { name: "Save Pipeline" }).click();
 
     await gotoRootSection(page, NamesLeftLink.PIPELINES);

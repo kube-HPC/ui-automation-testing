@@ -12,7 +12,7 @@
 8. Finds the created job in the Jobs table by the `pipeline.name` column.
 9. Verifies the `Pipeline Type/Tags` cell contains the `de` type tag.
 10. Hovers the `de` tag and verifies the tooltip shows `Debug`.
-11. Deletes the algorithm in `finally`.
+11. Stops the debug job if it is still running, then deletes the algorithm in `finally`.
 
 ## Expected result
 

@@ -15,6 +15,7 @@ test("delete pipeline", async ({ page }) => {
   const pipelineName = `${resourceName}pipeline`;
 
   await createPipelineWithAlgorithm(pipelineName, algorithmName);
+  let shouldCleanupPipeline = true;
 
   try {
     await gotoRootSection(page, NamesLeftLink.PIPELINES);
@@ -36,8 +37,11 @@ test("delete pipeline", async ({ page }) => {
       pipelineName,
     );
     await expect(deletedPipelineRow.getLocator()).toBeHidden();
+    shouldCleanupPipeline = false;
   } finally {
-    await deletePipeline(pipelineName).catch(console.error);
+    if (shouldCleanupPipeline) {
+      await deletePipeline(pipelineName).catch(console.error);
+    }
     await deleteAlgorithm(algorithmName).catch(console.error);
   }
 });
