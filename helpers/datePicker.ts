@@ -1,4 +1,4 @@
-import { Page } from "@playwright/test";
+import { expect, Page } from "@playwright/test";
 
 const pad = (value: number): string => value.toString().padStart(2, "0");
 
@@ -32,7 +32,11 @@ export async function antPickerSelectDateTime(
   page: Page,
   date: Date,
 ): Promise<void> {
-  const dropdown = page.locator(".ant-picker-dropdown:visible");
+  // Exclude a previously closed picker that is still running its leave animation
+  const dropdown = page.locator(
+    '.ant-picker-dropdown:visible:not(.ant-picker-dropdown-hidden):not([class*="-leave"])',
+  );
+  await expect(dropdown).toHaveCount(1);
   const dateTitle = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 
   // in-view skips the previous/next month filler cells
@@ -52,4 +56,5 @@ export async function antPickerSelectDateTime(
     .click();
 
   await dropdown.locator(".ant-picker-ok button").click();
+  await expect(page.locator(".ant-picker-dropdown:visible")).toHaveCount(0);
 }
