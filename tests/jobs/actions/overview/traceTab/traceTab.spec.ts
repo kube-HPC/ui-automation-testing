@@ -62,8 +62,13 @@ test("job trace interactions", async ({ page }) => {
     await zoomModal.getByTestId("jobs-trace-clear-search").click();
     await expect(zoomSearch).toHaveValue("");
     await zoomModal.getByRole("button", { name: "Close" }).click();
+    await expect(zoomModal).toBeHidden();
 
-    await page.getByTestId(`jobs-trace-open-span-logs-${spanId}`).click();
+    // The zoom modal can remain in the DOM after closing, so scope to the overview tabs.
+    const overviewTabs = page.getByTestId("jobs-overview-tabs");
+    await overviewTabs
+      .getByTestId(`jobs-trace-open-span-logs-${spanId}`)
+      .click();
     // Wait up to three minutes for TRACE logs and report if none appear.
     const copyLogButton = page.getByRole("button", { name: "copy" }).first();
     const logsAvailable = await copyLogButton
@@ -91,7 +96,9 @@ test("job trace interactions", async ({ page }) => {
     await page.getByTestId("jobs-trace-logs-close").click();
 
     const kibanaPagePromise = page.waitForEvent("popup");
-    await page.getByTestId(`jobs-trace-open-span-kibana-${spanId}`).click();
+    await overviewTabs
+      .getByTestId(`jobs-trace-open-span-kibana-${spanId}`)
+      .click();
     const kibanaPage = await kibanaPagePromise;
     await expect(kibanaPage).toHaveURL(/kibana/i);
   } finally {
