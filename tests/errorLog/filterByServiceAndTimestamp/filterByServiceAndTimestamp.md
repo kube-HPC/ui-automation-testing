@@ -12,8 +12,8 @@ Verifies that filtering the Error Log by service name and by a time range around
    Table format: `DD/MM/YY HH:mm:ss` (e.g. `26/11/26 10:43:26`).
 6. Calculate a range of **1 hour before** to **1 hour after** that timestamp.
 7. Set the range in the time range picker (`data-testid="error-log-time-range-picker"`):
-   - `nth(0)` – **From**: open it and select the start date/time with `antPickerSelectDateTime`.
-   - `nth(1)` – **To**: open it and select the end date/time with `antPickerSelectDateTime`.
+   - `nth(0)` – **From**: open it and select the start date/time with `antPickerSelectDateTime(page, date, { expectClose: false })` (the RangePicker stays open after OK).
+   - `nth(1)` – **To**: wait for it to be focused, then select the end date/time with `antPickerSelectDateTime`.
    - Verify both inputs are not empty.
 8. Verify a row containing the selected service name is still visible in the table.
 

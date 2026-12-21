@@ -66,12 +66,12 @@ test("filter error log by service name and timestamp", async ({ page }) => {
 
   const fromDatePicker = rangePickers.nth(0);
   await fromDatePicker.click();
-  await antPickerSelectDateTime(page, startTime);
+  // RangePicker keeps the dropdown open and moves focus to the "to" input
+  await antPickerSelectDateTime(page, startTime, { expectClose: false });
   await expect(fromDatePicker).not.toHaveValue("");
 
-  // ANTD RangePicker moves focus to the "to" input after confirming "from"
   const toDatePicker = rangePickers.nth(1);
-  await toDatePicker.click();
+  await expect(toDatePicker).toBeFocused();
   await antPickerSelectDateTime(page, endTime);
   await expect(toDatePicker).not.toHaveValue("");
 

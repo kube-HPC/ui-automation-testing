@@ -27,10 +27,14 @@ export function parseTableTimestamp(value: string): Date {
  *
  * @param page - The Playwright page instance.
  * @param date - The date and time to select.
+ * @param options.expectClose - Assert the dropdown closes after OK (default true).
+ *   Set to false for the start input of a RangePicker, which keeps the dropdown
+ *   open and moves on to the end input.
  */
 export async function antPickerSelectDateTime(
   page: Page,
   date: Date,
+  { expectClose = true }: { expectClose?: boolean } = {},
 ): Promise<void> {
   // Exclude a previously closed picker that is still running its leave animation
   const dropdown = page.locator(
@@ -56,5 +60,7 @@ export async function antPickerSelectDateTime(
     .click();
 
   await dropdown.locator(".ant-picker-ok button").click();
-  await expect(page.locator(".ant-picker-dropdown:visible")).toHaveCount(0);
+  if (expectClose) {
+    await expect(page.locator(".ant-picker-dropdown:visible")).toHaveCount(0);
+  }
 }
