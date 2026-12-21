@@ -9,7 +9,7 @@
 5. Sets the log source to "All" and applies the "online" and "saved" log filters.
 6. Searches the logs for "run" and clicks the search-in-Kibana action.
 7. Verifies that a Kibana popup opens with a URL matching `kibana`.
-8. Cleans up by deleting the pipeline and algorithm through the API.
+8. Cleans up by deleting the pipeline, the algorithm, and the `<algorithm>-debug` algorithm that HKube creates for the debug run, all through the API.
 
 ## Expected result
 
