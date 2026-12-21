@@ -9,7 +9,7 @@
 5. Clicks the Delete action button in that pipeline row.
 6. In the confirmation dialog, clicks `Confirm` to approve deletion.
 7. Verifies that the deleted pipeline row is no longer visible in the grid (`toBeHidden`).
-8. Cleans up by deleting the pipeline and algorithm via API in `finally`.
+8. Cleans up via API in `finally`: deletes the algorithm, and deletes the pipeline only if the UI deletion did not complete.
 
 ## Expected result
 

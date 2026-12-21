@@ -13,7 +13,7 @@
 9. Opens the Version Time Table tab.
 10. Finds a row containing the Keycloak username from environment settings.
 11. Verifies that the matching row is visible.
-12. Cleans up created resources in finally (copied pipeline, pipeline, algorithm).
+12. Cleans up created resources in finally (pipeline, algorithm).
 
 ## Expected result
 

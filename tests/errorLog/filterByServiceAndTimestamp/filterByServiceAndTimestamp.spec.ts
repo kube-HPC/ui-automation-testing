@@ -3,7 +3,7 @@ import {
   antPickerSelectDateTime,
   parseTableTimestamp,
 } from "../../../helpers/datePicker";
-import { gotoRoot, gotoRootSection } from "../../../helpers/global";
+import { gotoRoot } from "../../../helpers/global";
 import {
   NamesLeftLink,
   getSideBarLeftLink,
@@ -23,9 +23,13 @@ test("filter error log by service name and timestamp", async ({ page }) => {
   await errorlogLink.click();
 
   // Extract service names from the table
+  const table = page.getByTestId("tableAntd");
   await expect(
-    page.getByTestId("tableAntd").locator("tbody tr.ant-table-row"),
-  ).toBeTruthy();
+    table.getByRole("columnheader", { name: "Service Name", exact: true }),
+  ).toBeVisible();
+  await expect(
+    table.locator("tbody tr.ant-table-row").first(),
+  ).toBeVisible();
   const serviceNames = await antTableGetColumnValues(page, "Service Name");
 
   expect(serviceNames.length).toBeGreaterThan(0);
@@ -36,6 +40,17 @@ test("filter error log by service name and timestamp", async ({ page }) => {
   const searchInput = page.getByTestId("service-name-search").locator("input");
   await searchInput.click();
   await searchInput.fill(firstServiceName);
+  await expect
+    .poll(async () => {
+      const filteredNames = await antTableGetColumnValues(page, "Service Name");
+      return (
+        filteredNames.length > 0 &&
+        filteredNames.every((name) =>
+          name.toLowerCase().replace(/ /g, "-").includes(firstServiceName),
+        )
+      );
+    })
+    .toBe(true);
 
   // Extract timestamps from the table
   const timestamps = await antTableGetColumnValues(page, "Time Stamp");
@@ -51,12 +66,12 @@ test("filter error log by service name and timestamp", async ({ page }) => {
 
   const fromDatePicker = rangePickers.nth(0);
   await fromDatePicker.click();
-  await antPickerSelectDateTime(page, startTime);
+  // RangePicker keeps the dropdown open and moves focus to the "to" input
+  await antPickerSelectDateTime(page, startTime, { expectClose: false });
   await expect(fromDatePicker).not.toHaveValue("");
 
-  // ANTD RangePicker moves focus to the "to" input after confirming "from"
   const toDatePicker = rangePickers.nth(1);
-  await toDatePicker.click();
+  await expect(toDatePicker).toBeFocused();
   await antPickerSelectDateTime(page, endTime);
   await expect(toDatePicker).not.toHaveValue("");
 

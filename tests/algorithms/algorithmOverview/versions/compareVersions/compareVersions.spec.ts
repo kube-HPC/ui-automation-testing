@@ -14,7 +14,6 @@ test("algorithm versions compare", async ({ page }) => {
   const { username } = getKeycloakCredentials();
   const resourceName = generateTestName("algVer");
   const algorithmName = `${resourceName}alg`;
-  const copiedAlgorithmName = `${algorithmName}-c`;
   const updatedDescription = `des-${resourceName}`;
 
   await createAlgorithm(algorithmName);
@@ -65,7 +64,6 @@ test("algorithm versions compare", async ({ page }) => {
     const developerRow = antTableFindRowByText(page, username);
     await expect(developerRow.getLocator()).toBeVisible();
   } finally {
-    await deleteAlgorithm(copiedAlgorithmName).catch(console.error);
     await deleteAlgorithm(algorithmName).catch(console.error);
   }
 });

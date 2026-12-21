@@ -3,7 +3,10 @@ import {
   createAlgorithm,
   deleteAlgorithm,
 } from "../../../../../api/algorithmApi";
-import { gotoRootSection } from "../../../../../helpers/global";
+import {
+  getNamePrefix,
+  gotoRootSection,
+} from "../../../../../helpers/global";
 import { NamesLeftLink } from "../../../../../helpers/sideBarLeft";
 import { hkGridFindRowByColumnText } from "../../../../../helpers/tableHkGrid";
 import { generateTestName } from "../../../../../helpers/testDataFactory";
@@ -69,7 +72,7 @@ test("algorithm versions", async ({ page }) => {
 
     await page
       .getByRole("textbox", { name: "Enter algorithm name" })
-      .fill(copiedAlgorithmName);
+      .fill(getNamePrefix(copiedAlgorithmName));
     await page.getByRole("button", { name: "Save Algorithm" }).click();
 
     await gotoRootSection(page, NamesLeftLink.ALGORITHMS);

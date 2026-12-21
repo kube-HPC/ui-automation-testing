@@ -3,6 +3,8 @@
 node_modules/
 /test-results/
 /playwright-report/
+/playwright-report_1/
+/playwright-report_2/
 /blob-report/
 /playwright/.cache/
 /playwright/.auth/

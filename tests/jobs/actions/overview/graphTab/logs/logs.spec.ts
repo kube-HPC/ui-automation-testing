@@ -62,5 +62,7 @@ test("job logs search in kibana", async ({ page }) => {
   } finally {
     await deletePipeline(pipelineName).catch(console.error);
     await deleteAlgorithm(algorithmName).catch(console.error);
+    // "Debug from node" makes HKube create a separate "<algorithm>-debug" algorithm
+    await deleteAlgorithm(`${algorithmName}-debug`).catch(console.error);
   }
 });

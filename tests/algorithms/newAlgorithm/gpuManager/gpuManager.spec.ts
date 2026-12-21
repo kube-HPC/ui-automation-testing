@@ -90,6 +90,10 @@ test("new algorithm kai memory allocation", async ({ page }) => {
     ).toBeVisible();
 
     await queueInput.fill("default");
+    // Wait for the error to leave so the layout does not shift under the unit dropdown
+    await expect(page.getByText("Queue is required for KAI mode.")).toHaveCount(
+      0,
+    );
     await setMemoryField(page, "add-algorithm-main-kai-memory", 1, "Gi");
     await saveAlgorithm(page);
 

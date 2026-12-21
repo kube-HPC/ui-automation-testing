@@ -27,6 +27,10 @@ function openDropdown(page: Page) {
  * Opens an antd Select by its test id and picks the option with the exact title.
  * Matching is case-sensitive because memory units differ only by case (M / m).
  *
+ * The dropdown may close or move when the form layout shifts (for example when a
+ * validation message disappears), so the open + pick is retried until the Select
+ * shows the chosen option.
+ *
  * @param page - The Playwright page instance.
  * @param testId - The data-testid of the Select.
  * @param optionTitle - The exact option label.
@@ -36,10 +40,19 @@ export async function pickSelectOption(
   testId: string,
   optionTitle: string,
 ) {
-  await page.getByTestId(testId).click();
-  await openDropdown(page)
-    .locator(`.ant-select-item-option[title="${optionTitle}"]`)
-    .click();
+  const select = page.getByTestId(testId);
+  const option = openDropdown(page).locator(
+    `.ant-select-item-option[title="${optionTitle}"]`,
+  );
+  await expect(async () => {
+    if (!(await option.isVisible())) {
+      await select.click({ timeout: 5_000 });
+    }
+    await option.click({ timeout: 5_000 });
+    await expect(select.locator(`[title="${optionTitle}"]`)).toBeVisible({
+      timeout: 2_000,
+    });
+  }).toPass({ timeout: 30_000 });
 }
 
 /**
