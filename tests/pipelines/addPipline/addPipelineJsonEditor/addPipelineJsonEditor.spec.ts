@@ -60,9 +60,13 @@ test("add pipeline json editor sync", async ({ page }) => {
     await setNodeName(page, 0, "node-a");
     await selectNodeAlgorithm(page, 0, algorithmName);
     await openTextEditor(page);
-    const wizardJson = await getTextEditorContent(page);
-    expect(wizardJson).toContain(`"name": "${getNamePrefix(pipelineName)}"`);
-    expect(wizardJson).toContain(`"description": "${wizardDescription}"`);
+    // Monaco renders lines asynchronously after the editor becomes visible
+    await expect
+      .poll(() => getTextEditorContent(page))
+      .toContain(`"name": "${getNamePrefix(pipelineName)}"`);
+    await expect
+      .poll(() => getTextEditorContent(page))
+      .toContain(`"description": "${wizardDescription}"`);
 
     // Invalid JSON: Back to wizard is ignored and the editor stays open
     await replaceTextEditorContent(page, "{ invalid json");
@@ -83,9 +87,9 @@ test("add pipeline json editor sync", async ({ page }) => {
 
     // Submit from the editor
     await openTextEditor(page);
-    expect(await getTextEditorContent(page)).toContain(
-      `"description": "${editorDescription}"`,
-    );
+    await expect
+      .poll(() => getTextEditorContent(page))
+      .toContain(`"description": "${editorDescription}"`);
     await page.getByTestId("add-pipeline-editor-submit-button").click();
     await expectWizardClosedWithSuccess(page);
 
