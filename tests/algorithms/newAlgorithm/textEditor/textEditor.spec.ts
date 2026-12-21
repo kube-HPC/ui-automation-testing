@@ -48,11 +48,15 @@ test("new algorithm text editor sync", async ({ page }) => {
       image: DEFAULT_ALGORITHM_IMAGE,
     });
     await openAlgorithmTextEditor(page);
-    const formJson = await getAlgorithmTextEditorContent(page);
-    expect(formJson).toContain(`"name": "${getNamePrefix(algorithmName)}"`);
-    expect(formJson).toContain(`"description": "${formDescription}"`);
-    expect(formJson).toContain(`"type": "Image"`);
-    expect(formJson).toContain(
+    // Monaco renders lines asynchronously, so poll until the content is drawn
+    const editorContent = () =>
+      expect.poll(() => getAlgorithmTextEditorContent(page));
+    await editorContent().toContain(
+      `"name": "${getNamePrefix(algorithmName)}"`,
+    );
+    await editorContent().toContain(`"description": "${formDescription}"`);
+    await editorContent().toContain(`"type": "Image"`);
+    await editorContent().toContain(
       `"algorithmImage": "${DEFAULT_ALGORITHM_IMAGE}"`,
     );
     await expect(page.getByTestId("add-algorithm-save-button")).toHaveCount(0);
@@ -76,7 +80,7 @@ test("new algorithm text editor sync", async ({ page }) => {
 
     // Submit from the editor
     await openAlgorithmTextEditor(page);
-    expect(await getAlgorithmTextEditorContent(page)).toContain(`"cpu": 0.3`);
+    await editorContent().toContain(`"cpu": 0.3`);
     await page.getByTestId("add-algorithm-json-submit-button").click();
     await expectAlgorithmFormClosedWithSuccess(page);
 
