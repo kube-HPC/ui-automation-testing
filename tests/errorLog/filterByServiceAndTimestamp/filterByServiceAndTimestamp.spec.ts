@@ -28,9 +28,6 @@ test("filter error log by service name and timestamp", async ({ page }) => {
     table.getByRole("columnheader", { name: "Service Name", exact: true }),
   ).toBeVisible();
   await expect(table.locator("tbody tr.ant-table-row").first()).toBeVisible();
-  await expect(
-    table.locator("tbody tr.ant-table-row").first(),
-  ).toBeVisible();
   const serviceNames = await antTableGetColumnValues(page, "Service Name");
 
   expect(serviceNames.length).toBeGreaterThan(0);
@@ -61,17 +58,6 @@ test("filter error log by service name and timestamp", async ({ page }) => {
       })
       .toBe(true);
   await expectOnlyFilteredService();
-  await expect
-    .poll(async () => {
-      const filteredNames = await antTableGetColumnValues(page, "Service Name");
-      return (
-        filteredNames.length > 0 &&
-        filteredNames.every((name) =>
-          name.toLowerCase().replace(/ /g, "-").includes(firstServiceName),
-        )
-      );
-    })
-    .toBe(true);
 
   // Extract timestamps from the table
   const timestamps = await antTableGetColumnValues(page, "Time Stamp");
