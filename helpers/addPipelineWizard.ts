@@ -449,7 +449,8 @@ export async function replaceTextEditorContent(page: Page, content: string) {
  * Adds a streaming flow in the Options step of a streaming pipeline.
  *
  * The app expands a new flow with a short delay and sometimes leaves it
- * collapsed, so the flow header is clicked when its fields stay hidden.
+ * collapsed (or collapses it again later), so the flow header is clicked
+ * whenever a field is hidden right before it is filled.
  *
  * @param page - The Playwright page instance.
  * @param index - Zero-based index of the new flow (number of existing flows).
@@ -464,20 +465,26 @@ export async function addStreamingFlow(
 ) {
   const prefix = "add-pipeline-options-streaming-flows";
   const keyInput = page.getByTestId(`${prefix}-key-${index}`);
+  const valueInput = page.getByTestId(`${prefix}-value-${index}`);
   const flowHeader = page
     .getByTestId(`${prefix}-remove-${index}`)
     .locator("xpath=ancestor::*[contains(@class,'ant-collapse-header')][1]");
 
-  await page.getByTestId(`${prefix}-add-button`).click();
-  await expect(async () => {
-    if (!(await keyInput.isVisible())) {
-      await flowHeader.click({ timeout: 5_000 });
-    }
-    await expect(keyInput).toBeVisible({ timeout: 2_000 });
-  }).toPass({ timeout: 20_000 });
+  // The delayed auto-expand can toggle the panel closed after it was opened,
+  // so every field is re-checked (and re-expanded) right before it is filled.
+  const fillInExpandedFlow = async (input: Locator, value: string) => {
+    await expect(async () => {
+      if (!(await input.isVisible())) {
+        await flowHeader.click({ timeout: 5_000 });
+      }
+      await input.fill(value, { timeout: 2_000 });
+      await expect(input).toHaveValue(value, { timeout: 1_000 });
+    }).toPass({ timeout: 20_000 });
+  };
 
-  await keyInput.fill(flowName);
-  await page.getByTestId(`${prefix}-value-${index}`).fill(flow);
+  await page.getByTestId(`${prefix}-add-button`).click();
+  await fillInExpandedFlow(keyInput, flowName);
+  await fillInExpandedFlow(valueInput, flow);
 }
 
 /**

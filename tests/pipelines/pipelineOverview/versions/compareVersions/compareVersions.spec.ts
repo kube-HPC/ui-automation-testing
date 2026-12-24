@@ -16,7 +16,6 @@ test("pipeline versions compare", async ({ page }) => {
   const resourceName = generateTestName("pipVer");
   const algorithmName = `${resourceName}alg`;
   const pipelineName = `${resourceName}pipe`;
-  const copiedPipelineName = `${pipelineName}-c`;
   const updatedDescription = `des-${resourceName}`;
 
   await createPipelineWithAlgorithm(pipelineName, algorithmName);
@@ -70,7 +69,6 @@ test("pipeline versions compare", async ({ page }) => {
     const developerRow = antTableFindRowByText(page, username);
     await expect(developerRow.getLocator()).toBeVisible();
   } finally {
-    await deletePipeline(copiedPipelineName).catch(console.error);
     await deletePipeline(pipelineName).catch(console.error);
     await deleteAlgorithm(algorithmName).catch(console.error);
   }

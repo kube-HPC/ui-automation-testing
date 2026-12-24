@@ -1,4 +1,4 @@
-import { Page } from "@playwright/test";
+import { expect, Page } from "@playwright/test";
 
 const pad = (value: number): string => value.toString().padStart(2, "0");
 
@@ -27,12 +27,20 @@ export function parseTableTimestamp(value: string): Date {
  *
  * @param page - The Playwright page instance.
  * @param date - The date and time to select.
+ * @param options.expectClose - Assert the dropdown closes after OK (default true).
+ *   Set to false for the start input of a RangePicker, which keeps the dropdown
+ *   open and moves on to the end input.
  */
 export async function antPickerSelectDateTime(
   page: Page,
   date: Date,
+  { expectClose = true }: { expectClose?: boolean } = {},
 ): Promise<void> {
-  const dropdown = page.locator(".ant-picker-dropdown:visible");
+  // Exclude a previously closed picker that is still running its leave animation
+  const dropdown = page.locator(
+    '.ant-picker-dropdown:visible:not(.ant-picker-dropdown-hidden):not([class*="-leave"])',
+  );
+  await expect(dropdown).toHaveCount(1);
   const dateTitle = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 
   // in-view skips the previous/next month filler cells
@@ -52,4 +60,7 @@ export async function antPickerSelectDateTime(
     .click();
 
   await dropdown.locator(".ant-picker-ok button").click();
+  if (expectClose) {
+    await expect(page.locator(".ant-picker-dropdown:visible")).toHaveCount(0);
+  }
 }
