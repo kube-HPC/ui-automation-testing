@@ -27,30 +27,37 @@ test("filter error log by service name and timestamp", async ({ page }) => {
   await expect(
     table.getByRole("columnheader", { name: "Service Name", exact: true }),
   ).toBeVisible();
-  await expect(
-    table.locator("tbody tr.ant-table-row").first(),
-  ).toBeVisible();
+  await expect(table.locator("tbody tr.ant-table-row").first()).toBeVisible();
   const serviceNames = await antTableGetColumnValues(page, "Service Name");
 
   expect(serviceNames.length).toBeGreaterThan(0);
 
-  const firstServiceName = serviceNames[0].toLowerCase().replace(/ /g, "-");
+  // The table shows a display name (e.g. "Algorithm Builder"), while the search expects the service id
+  const normalizeServiceName = (name: string) =>
+    name.toLowerCase().replace(/ /g, "-");
+  const firstServiceDisplayName = serviceNames[0];
+  const firstServiceName = normalizeServiceName(firstServiceDisplayName);
 
   // Filter by Service Name
   const searchInput = page.getByTestId("service-name-search").locator("input");
   await searchInput.click();
   await searchInput.fill(firstServiceName);
-  await expect
-    .poll(async () => {
-      const filteredNames = await antTableGetColumnValues(page, "Service Name");
-      return (
-        filteredNames.length > 0 &&
-        filteredNames.every((name) =>
-          name.toLowerCase().replace(/ /g, "-").includes(firstServiceName),
-        )
-      );
-    })
-    .toBe(true);
+  const expectOnlyFilteredService = () =>
+    expect
+      .poll(async () => {
+        const filteredNames = await antTableGetColumnValues(
+          page,
+          "Service Name",
+        );
+        return (
+          filteredNames.length > 0 &&
+          filteredNames.every((name) =>
+            normalizeServiceName(name).includes(firstServiceName),
+          )
+        );
+      })
+      .toBe(true);
+  await expectOnlyFilteredService();
 
   // Extract timestamps from the table
   const timestamps = await antTableGetColumnValues(page, "Time Stamp");
@@ -75,8 +82,9 @@ test("filter error log by service name and timestamp", async ({ page }) => {
   await antPickerSelectDateTime(page, endTime);
   await expect(toDatePicker).not.toHaveValue("");
 
-  // Verify that the first row is visible and contains the filtered service name
-  const firstRow = antTableFindRowByText(page, firstServiceName);
+  // Verify that the table still shows only the filtered service within the time range
+  await expectOnlyFilteredService();
+  const firstRow = antTableFindRowByText(page, firstServiceDisplayName);
   await expect(firstRow.getLocator()).toBeVisible();
-  await expect(firstRow.getLocator()).toContainText(firstServiceName);
+  await expect(firstRow.getLocator()).toContainText(firstServiceDisplayName);
 });
